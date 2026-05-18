@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>What I Learned Building a Gym Website and a Fluid Simulator from Scratch — Emir Dostovic</title>
+  <meta name="description" content="Two projects, one month, completely different lessons — production discipline vs. creative exploration, and why you need both.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --font: 'Inter', system-ui, -apple-system, sans-serif;
+      --bg: #fafafa;
+      --fg: #1a1a2e;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --accent: #2563eb;
+      --accent-light: #dbeafe;
+      --code-bg: #f1f5f9;
+    }
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.7;
+      font-size: 16px;
+    }
+    .container { max-width: 720px; margin: 0 auto; padding: 0 24px; }
+
+    .back-link {
+      display: inline-block;
+      margin: 32px 0;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+    }
+    .back-link:hover { color: var(--accent); }
+
+    article { padding-bottom: 80px; }
+    article h1 {
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      margin-bottom: 8px;
+    }
+    article .meta {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 32px;
+    }
+    article h2 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin: 40px 0 16px;
+      letter-spacing: -0.01em;
+    }
+    article h3 {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin: 28px 0 12px;
+    }
+    article p { margin-bottom: 16px; }
+    article ul, article ol { margin-bottom: 16px; padding-left: 24px; }
+    article li { margin-bottom: 8px; }
+    article strong { font-weight: 600; }
+    article blockquote {
+      border-left: 3px solid var(--accent);
+      padding: 12px 20px;
+      margin: 24px 0;
+      background: var(--accent-light);
+      border-radius: 0 8px 8px 0;
+      font-style: italic;
+    }
+    article code {
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.9em;
+    }
+    article pre {
+      background: #1e293b;
+      color: #e2e8f0;
+      padding: 20px;
+      border-radius: 8px;
+      overflow-x: auto;
+      margin: 24px 0;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+    article pre code { background: none; padding: 0; color: inherit; }
+    article img { max-width: 100%; border-radius: 8px; margin: 24px 0; }
+    article a { color: var(--accent); }
+
+    .hire-banner {
+      background: var(--accent-light);
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 20px 24px;
+      margin: 40px 0;
+      text-align: center;
+    }
+    .hire-banner p { margin-bottom: 0; font-size: 0.95rem; }
+    .hire-banner a {
+      color: var(--accent);
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .hire-banner a:hover { text-decoration: underline; }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 0;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+    footer a { color: var(--muted); text-decoration: none; }
+    footer a:hover { color: var(--accent); }
+
+    @media (max-width: 640px) {
+      article h1 { font-size: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+<a href="/" class="back-link">&#x2190; Back to home</a>
+
+<article>
+  <h1>What I Learned Building a Gym Website and a Fluid Simulator from Scratch</h1>
+  <div class="meta">May 18, 2026 · 8 min read</div>
+
+  <p>I've been in a self-teaching phase — picking up Linux, some security fundamentals, and trying to get actually good at building things on the web. Two projects have consumed most of my nights recently:</p>
+
+  <ol>
+    <li><strong>Athletix</strong> — a full production-grade website for a local gym</li>
+    <li><strong>A Navier-Stokes fluid simulator</strong> — starting from the math and working up</li>
+  </ol>
+
+  <p>They're completely different projects, but they're teaching me complementary things. Let me walk through both.</p>
+
+  <h2>The Gym Site: Going from Zero to Production</h2>
+
+  <p>Athletix is a local gym that wanted a new website — something that didn't feel like a chain, something that actually captured the community vibe they've built.</p>
+
+  <h3>The Setup</h3>
+
+  <p>I built a full web app pipeline to handle this — not because the gym site needed a NASA launch system, but because I wanted to learn how a professional pipeline should work. The stack:</p>
+
+  <ul>
+    <li><strong>Next.js 15</strong> with App Router</li>
+    <li><strong>TypeScript</strong> (strict mode, no <code>any</code> — painful at first, worth it)</li>
+    <li><strong>Tailwind CSS v4</strong> + <strong>shadcn/ui</strong></li>
+    <li><strong>Framer Motion</strong> for animations</li>
+    <li><strong>Supabase</strong> for the backend</li>
+    <li><strong>Resend</strong> for emails/contact forms</li>
+  </ul>
+
+  <p>The pipeline has 8 phases: Discovery → Design System → Copy → Assets → Build → Backend → QA → Deploy.</p>
+
+  <h3>What Worked</h3>
+
+  <p>The brand discovery phase was genuinely useful. Before writing a line of code, we researched what makes gym websites convert: lead with culture (not equipment), put the free trial above the fold, show real pricing clearly. All obvious in hindsight, but the research forced me to think like a product person, not just a developer.</p>
+
+  <p>The design system approach (colors, spacing, typography, shadows — all in one JSON config) meant I could iterate on the look without touching 15 different CSS files.</p>
+
+  <h3>What I'd Do Differently</h3>
+
+  <p><strong>The pipeline is overengineered for a single site.</strong> The 8-phase workflow with council reviews and QA scripts is great for a team shipping multiple projects. For one gym site? I could have had a working MVP in a weekend. Instead, I spent that weekend building the pipeline.</p>
+
+  <p>I don't regret it — the pipeline exists <em>because</em> I want to ship more projects faster going forward. But if your goal is "ship one site," skip the scaffolding and start with <code>npx create-next-app</code>.</p>
+
+  <blockquote>
+    <p><strong>Next time:</strong> I'll validate the copy and design earlier. I wrote headlines and body copy mid-stream, but having all the copy locked in <em>before</em> building would have been cleaner. Verify the words first, then build the container.</p>
+  </blockquote>
+
+  <h2>The Fluid Sim: When Curiosity Takes Over</h2>
+
+  <p>The fluid simulator started differently. No client, no deadline — just "I wonder how this math works" and a weekend experiment.</p>
+
+  <h3>The Physics</h3>
+
+  <p>The Navier-Stokes equations describe how fluids move. They're notoriously hard to solve — the Clay Institute has a $1M prize for anyone who can crack certain aspects of them. But for real-time graphics, there's a trick.</p>
+
+  <p>Jos Stam (a researcher at Alias|Wavefront, later at Pixar) published "Stable Fluids" in 1999. His insight: instead of moving fluid forward in time (which is numerically unstable and explodes), <strong>trace backward</strong> to ask "where did this parcel come from?" It's unconditionally stable, which means it works for real-time simulation.</p>
+
+  <h3>Building Step by Step</h3>
+
+  <p>I'm building it in discrete steps, each one an interactive HTML page:</p>
+
+  <ol>
+    <li><strong>Advection</strong> — Fluid "stuff" (particles, velocity) moves along the flow field. Implemented with a vortex + semi-Lagrangian backward tracing. ✅ Done</li>
+    <li><strong>Diffusion</strong> — Viscosity, the smoothing force ⏳</li>
+    <li><strong>Pressure</strong> — Making the fluid incompressible (the hard part)</li>
+    <li><strong>Full 2D solver</strong> — All three terms together</li>
+    <li><strong>Obstacles</strong> — Flow around objects</li>
+    <li><strong>Dye + buoyancy</strong> — Smoke, fire effects</li>
+  </ol>
+
+  <p>Each step adds exactly one concept on top of the last. The result: a real-time, interactive fluid sim you can open in a browser (no server, no build step, just an HTML file).</p>
+
+  <h3>The Surprising Thing</h3>
+
+  <p>Code-wise, the fluid sim is <strong>simpler than the gym site</strong>. The physics is novel, but the implementation is ~300 lines. The gym site is thousands of lines across dozens of components, form handlers, API routes, and config files.</p>
+
+  <p>The fluid sim is also <strong>way more fun to show people</strong>. You drag your finger across the screen and the flow follows — it's immediately satisfying. The gym site took weeks and looks like... a gym website. Which is the point, but the payoff curve is different.</p>
+
+  <h3>What I Learned</h3>
+
+  <ul>
+    <li><strong>Jos Stam's backward trace trick</strong> is the kind of elegant solution that makes you love programming. A very hard problem solved with one clever idea.</li>
+    <li><strong>Interactive demos are an underrated portfolio piece.</strong> A working fluid sim in the browser says more about your abilities than a polished landing page ever will.</li>
+    <li><strong>Math-first programming</strong> forces you to think differently. You can't hack your way through Navier-Stokes. You have to understand it.</li>
+  </ul>
+
+  <h2>The Bigger Picture</h2>
+
+  <p>These two projects taught me something about how to learn this stuff:</p>
+
+  <p><strong>Production apps teach you discipline.</strong> TypeScript strict mode, error boundaries, responsive design, form validation, deployment pipelines — none of it is glamorous, but all of it matters when real people are using your thing.</p>
+
+  <p><strong>Creative/algorithmic projects teach you insight.</strong> The fluid sim doesn't need to be maintained. It doesn't have users. But it made me a better programmer in a way that 10 more CRUD apps never would.</p>
+
+  <p>The optimal path (for me) seems to be: <strong>alternate between them.</strong> Build something useful, then build something interesting. The useful thing pays the bills (or in this case, is a portfolio piece that could). The interesting thing keeps you excited about the craft.</p>
+
+  <h2>What's Next</h2>
+
+  <p>For <strong>Athletix</strong>: The site is built and passes QA. It needs real photos of the gym and members (currently placeholders), actual class schedules wired up, and deployment. Then it's a real product.</p>
+
+  <p>For the <strong>fluid sim</strong>: Steps 2-6. By the end, I want a full interactive smoke/fire simulator running in the browser with zero dependencies. And a proper blog post explaining the backward trace trick in detail.</p>
+
+  <p>For <strong>this blog</strong>: I'm writing more. Next up — the deep dive on the Navier-Stokes backward trace trick with working code.</p>
+
+  <div class="hire-banner">
+    <p>Building something similar? I'm available for web development projects. <a href="https://github.com/edostovic">Get in touch via GitHub</a>.</p>
+  </div>
+</article>
+
+<footer>
+  <p><a href="/">Home</a> · <a href="https://github.com/edostovic">GitHub</a> · <span id="year"></span></p>
+</footer>
+
+</div>
+<script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+</body>
+</html>
